@@ -495,31 +495,29 @@ def _generate_insights(result: MLInsights, participant: Any) -> list[str]:
         wb = result.wellbeing_score
         if wb < 35:
             insights.append(
-                f"🔴 Wellbeing score: {wb:.0f}/100 — critically low. The national student median is 54. "
-                "You're in the bottom quartile. Prioritise: (1) one-week spending journal, "
-                "(2) zero-cost emergency buffer of ₹2,000, (3) ask financial aid office about fee relief."
+                f"🔴 Wellbeing Score: {wb:.0f}/100 — We know things feel tough right now. "
+                "Money stress is really getting to you. Try to write down everything you spend money on "
+                "this week to see where it goes, and don't be afraid to ask your college for financial help if you need it."
             )
         elif wb < 45:
             insights.append(
-                f"🟠 Wellbeing score: {wb:.0f}/100 — below the health threshold (50). "
-                "Students in this range report 2× more financial stress. "
-                "Target: log every expense for 14 days to find your biggest leak, then cut it by 30%."
+                f"🟠 Wellbeing Score: {wb:.0f}/100 — You're feeling a bit more financial stress than average. "
+                "You can turn this around! Pick just one habit—like packing snacks instead of buying them—to start taking back control."
             )
         elif wb < 55:
             insights.append(
-                f"🟡 Wellbeing score: {wb:.0f}/100 — moderate. Close to the national student median (54). "
-                "One consistent habit — like a weekly no-spend day — could push this above 60 within a month."
+                f"🟡 Wellbeing Score: {wb:.0f}/100 — You're right in the middle! "
+                "You're doing okay, but setting a simple 'no-spend' day once a week could make you feel a lot more secure."
             )
         elif wb < 70:
             insights.append(
-                f"🟢 Wellbeing score: {wb:.0f}/100 — good. You're above the student median. "
-                "Consider automating a fixed savings transfer each payday to lock in this lead."
+                f"🟢 Wellbeing Score: {wb:.0f}/100 — Looking good! "
+                "You feel pretty confident about your money. A great next step is to start saving a small, fixed amount every week automatically."
             )
         else:
             insights.append(
-                f"✨ Wellbeing score: {wb:.0f}/100 — excellent (top 15% of students). "
-                "You have strong financial habits. Focus next on building a 3-month emergency fund "
-                "and exploring low-risk instruments like liquid mutual funds."
+                f"✨ Wellbeing Score: {wb:.0f}/100 — You're doing amazing! "
+                "You have excellent money habits. Keep doing what you're doing, and focus on building a bigger savings buffer for emergencies."
             )
 
     # ── Hardship risk ──────────────────────────────────────────────────────────
@@ -527,27 +525,23 @@ def _generate_insights(result: MLInsights, participant: Any) -> list[str]:
         hr = result.hardship_risk
         if hr >= 0.75:
             insights.append(
-                f"🚨 Hardship risk: {hr*100:.0f}% (critical). The model flags a high likelihood of financial "
-                "distress within the next quarter. Immediate actions: cut discretionary to <20% of spend, "
-                "contact your college financial aid desk, and defer any large purchases."
+                f"🚨 Money Warning: {hr*100:.0f}% Risk. It looks like you might run out of money soon if things don't change. "
+                "Hold off on any fun purchases immediately and just stick to the absolute essentials like food and rent!"
             )
         elif hr >= 0.50:
             insights.append(
-                f"⚠️ Hardship risk: {hr*100:.0f}% (high). You're at meaningful risk of financial strain. "
-                "Build a ₹5,000 buffer over the next 6 weeks by saving ₹120/day. "
-                "Avoid EMIs or BNPL purchases until risk drops below 30%."
+                f"⚠️ Watch Out: {hr*100:.0f}% Risk. Money might get tight soon. "
+                "Try to avoid buying anything with \"buy now, pay later\" apps, and try to save just a little bit of cash today."
             )
         elif hr >= 0.25:
             insights.append(
-                f"🟡 Hardship risk: {hr*100:.0f}% (moderate). Risk is manageable but present. "
-                "A single unexpected expense (medical visit, travel) could push you into strain. "
-                "Prioritise a ₹2,000 emergency mini-fund before discretionary spending."
+                f"🟡 Check Engine Light: {hr*100:.0f}% Risk. You're mostly fine, but one unexpected expense "
+                "could mess up your month. Try to save a tiny bit of your budget just for emergencies."
             )
         else:
             insights.append(
-                f"✅ Hardship risk: {hr*100:.0f}% — low resilience risk. "
-                "Your spending pattern looks sustainable compared to national benchmarks. "
-                "Keep it up and look at building your savings rate toward 20%."
+                f"✅ Safe Zone: Your risk of running completely out of money is very low. "
+                "Your spending habits look really sustainable!"
             )
 
     # ── Bill difficulty ────────────────────────────────────────────────────────
@@ -555,20 +549,17 @@ def _generate_insights(result: MLInsights, participant: Any) -> list[str]:
         bd = result.bill_difficulty_risk
         if bd >= 0.65:
             insights.append(
-                f"📋 Bill difficulty risk: {bd*100:.0f}% (high). The model predicts likely trouble paying "
-                "bills in the next 3 months. Review all subscriptions and recurring charges — "
-                "cutting 2–3 unused subscriptions could free ₹500–₹1,500/month immediately."
+                f"📋 Bill Trouble: {bd*100:.0f}% Risk. There's a high chance you might struggle to pay upcoming bills. "
+                "Look at your subscriptions right now—cancel any streaming or delivery apps you aren't using actively."
             )
         elif bd >= 0.35:
             insights.append(
-                f"📋 Bill difficulty risk: {bd*100:.0f}% (moderate). There's a real chance of a bill crunch. "
-                "Map all upcoming fixed obligations (rent, fees, subscriptions) and earmark that amount "
-                "as a 'protected' reserve — never touch it for discretionary spend."
+                f"📋 Bill Checker: {bd*100:.0f}% Risk. Money could be a little short when your next rent or phone bill arrives. "
+                "Make sure you set exactly what you need for bills aside first, before spending on anything else."
             )
         else:
             insights.append(
-                f"📋 Bill difficulty risk: {bd*100:.0f}% — low. Your income-to-obligation ratio looks healthy. "
-                "Consider setting up auto-pay for fixed bills to keep this risk low."
+                f"📋 Bills covered: You're in a great spot to pay all your regular bills easily!"
             )
 
     # ── Spend-to-income ratio ──────────────────────────────────────────────────
@@ -576,26 +567,25 @@ def _generate_insights(result: MLInsights, participant: Any) -> list[str]:
         sir = result.spend_to_income_ratio
         if sir > 1.2:
             insights.append(
-                f"💸 Spend-to-income: {sir:.2f}× — you're spending {((sir-1)*100):.0f}% more than you earn. "
-                "This is unsustainable beyond a few months. Either boost income (freelance, part-time) "
-                f"or cut spending by ₹{(sir - 1) * monthly_income:.0f}/month to break even."
+                f"💸 Spending vs Income: You are spending way more than you are earning! "
+                "This will drain your savings quickly. You need to either find a way to earn a little extra cash, or seriously cut down your shopping."
             )
         elif sir > 1.0:
             excess = (sir - 1.0) * monthly_income
             insights.append(
-                f"⚠️ Spend-to-income: {sir:.2f}× — spending ₹{excess:.0f} more than income each month. "
-                "Identify one category to freeze for 30 days to flip this ratio below 1.0."
+                f"⚠️ Spending vs Income: You are spending about ₹{excess:.0f} more than you bring in. "
+                "Pick one fun thing to cut back on for the next 30 days to get back to even."
             )
         elif sir > 0.8:
             insights.append(
-                f"📊 Spend-to-income: {sir:.2f}× — spending 80–100% of income. Safe, but leaves little margin. "
-                "Target 0.7× (saving 30%) for real financial security."
+                f"📊 Spending vs Income: You are spending almost all the money you get. It's safe, but leaves you with nothing extra. "
+                "Try to aim to save a small chunk every time you get paid."
             )
         else:
             savings = (1.0 - sir) * monthly_income if monthly_income > 0 else 0
             insights.append(
-                f"💪 Spend-to-income: {sir:.2f}× — you're saving ~₹{savings:.0f}/month. "
-                "Channel this surplus into a goals account or SIP immediately."
+                f"💪 Spending vs Income: You are saving around ₹{savings:.0f} this month! "
+                "Awesome job keeping your spending way below what you have."
             )
 
     # ── Discretionary ratio ────────────────────────────────────────────────────
@@ -603,44 +593,36 @@ def _generate_insights(result: MLInsights, participant: Any) -> list[str]:
         dr = result.discretionary_ratio * 100
         if dr > 55:
             insights.append(
-                f"🛍️ {dr:.0f}% of your spending is discretionary — very high. "
-                "A 50/30/20 profile recommends max 30% on wants. "
-                "Identify your top 2 discretionary categories and set hard weekly caps on both."
+                f"🛍️ \"Fun\" Spending: {dr:.0f}%. A massive chunk of your money is going towards things you want, rather than things you need. "
+                "Try picking your two favorite fun categories and giving yourself a strict weekly limit for them."
             )
         elif dr > 35:
             insights.append(
-                f"🛒 Discretionary spending: {dr:.0f}%. Slightly above the 30% target. "
-                "Try a 'discretionary budget envelope' — a fixed weekly cash limit for non-essentials."
+                f"🛒 \"Fun\" Spending: {dr:.0f}%. You spend quite a bit on non-essentials. "
+                "To keep it under control, try taking out cash for fun spending and making it last the whole week."
             )
         elif dr > 0:
             insights.append(
-                f"✅ Discretionary at {dr:.0f}% — within healthy range. "
-                "You're balancing needs vs wants well."
+                f"✅ \"Fun\" Spending: {dr:.0f}%. You have a really good balance between buying what you need and enjoying yourself!"
             )
 
     # ── Archetype-specific deep coaching ──────────────────────────────────────
     archetype_coaching = {
         "stress": (
-            "😰 Stress Spender profile: your survey shows stress is your primary spending trigger. "
-            "Science-backed tactic: when stressed, implement a mandatory 15-minute 'cooling period' before any "
-            "purchase over ₹200. During exams, set a blanket 'no shopping' rule and replace with "
-            "free stress-relief: walks, journaling, call a friend."
+            "😰 **Stress Spender:** It looks like you shop when you feel overwhelmed (like during exams!). "
+            "Next time you feel the urge to shop just to feel better, try forcing yourself to wait 15 minutes, or try calling a friend instead."
         ),
         "social_pressure": (
-            "🎉 Social Spender profile: FOMO and peer dynamics drive your highest-spend days. "
-            "Strategy: set a fixed 'social budget' (e.g., ₹800/weekend). Once it's gone, suggest "
-            "free activities (campus events, walking, home cooking). Practice saying 'I'm on a savings challenge' "
-            "— most friends respect it."
+            "🎉 **Social Spender:** You spend the most when you're out with friends. FOMO is real! "
+            "Try setting a clear budget for the weekend. When it's gone, suggest free hangouts like going for a walk, game night, or cooking together."
         ),
         "boredom": (
-            "😑 Boredom Spender profile: empty time = spending time for you. "
-            "Build a 'boredom kit': 5 free things you enjoy (YouTube lectures, campus gym, library novels, "
-            "free games, cooking). When the urge to browse/shop hits, pick one from the list instead."
+            "😑 **Boredom Spender:** You spend money just because you don't have anything better to do! "
+            "Make a list of 5 free things you actually enjoy doing (like gaming, reading, or watching a movie). Pick one of those next time you want to online shop."
         ),
         "balanced": (
-            "⚖️ Balanced Spender: your survey shows no dominant emotional trigger — you're largely intentional "
-            "with spending. Focus now on the quantitative side: automate savings, track ratios monthly, "
-            "and aim to raise your wellbeing score by 5 points each quarter."
+            "⚖️ **Balanced Spender:** You don't let your emotions control your money! You're very intentional with what you buy. "
+            "Since you're so good at this, focus on automating your savings so you don't even have to think about it."
         ),
     }
     if result.spending_archetype and result.spending_archetype in archetype_coaching:
