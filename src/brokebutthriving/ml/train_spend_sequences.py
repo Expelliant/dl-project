@@ -391,6 +391,7 @@ def run_spend_sequence_training(
         categorical_features=categorical_features,
     )
     train_flat = flat_preprocessor.fit_transform(train_frame[flat_feature_columns])
+    val_flat = flat_preprocessor.transform(val_frame[flat_feature_columns])
     test_flat = flat_preprocessor.transform(test_frame[flat_feature_columns])
 
     sequence_scaler = SequenceFeatureScaler(lag_prefixes=lag_prefixes, base_features=BLS_SEQUENCE_BASE_FEATURES)

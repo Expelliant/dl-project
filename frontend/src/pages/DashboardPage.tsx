@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import type {
   AlertItem, DashboardSummary, ExpenseEntryRead, CashflowEntryRead,
-  GamificationSummary, SemesterProjectionResponse,
+  GamificationSummary, SemesterProjectionResponse, MLInsightsResponse,
 } from '../types/api';
 import {
-  getDashboard, getAlerts, listExpenses, listCashflows, getGamification, getSemesterProjection
+  getDashboard, getAlerts, listExpenses, listCashflows, getGamification,
+  getSemesterProjection, getMLInsights,
 } from '../lib/api';
 import { MagicBento, BentoCard } from '../components/MagicBento/MagicBento';
+import MLInsightsCard from '../components/MLInsightsCard/MLInsightsCard';
 
 import './DashboardPage.css';
 
@@ -16,15 +18,18 @@ import './DashboardPage.css';
 
 interface Props {
   participantId: string | null;
+  dataVersion?: number;
 }
 
-export default function DashboardPage({ participantId }: Props) {
+export default function DashboardPage({ participantId, dataVersion = 0 }: Props) {
   const [dashboard, setDashboard] = useState<DashboardSummary | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [expenses, setExpenses] = useState<ExpenseEntryRead[]>([]);
   const [cashflows, setCashflows] = useState<CashflowEntryRead[]>([]);
   const [gamification, setGamification] = useState<GamificationSummary | null>(null);
   const [projection, setProjection] = useState<SemesterProjectionResponse | null>(null);
+  const [mlInsights, setMlInsights] = useState<MLInsightsResponse | null>(null);
+  const [mlLoading, setMlLoading] = useState(false);
 
   useEffect(() => {
     if (!participantId) return;
@@ -34,7 +39,12 @@ export default function DashboardPage({ participantId }: Props) {
     listCashflows(participantId, 10).then(setCashflows).catch(console.error);
     getGamification(participantId).then(setGamification).catch(console.error);
     getSemesterProjection(participantId).then(setProjection).catch(console.error);
-  }, [participantId]);
+    setMlLoading(true);
+    getMLInsights(participantId)
+      .then(setMlInsights)
+      .catch(console.error)
+      .finally(() => setMlLoading(false));
+  }, [participantId, dataVersion]);
 
   if (!participantId) {
     return (
@@ -128,12 +138,34 @@ export default function DashboardPage({ participantId }: Props) {
         </BentoCard>
 
         <BentoCard title="Risk Score" span="small">
-          <div className="metric-value">{dashboard ? Math.round(dashboard.risk_score * 100) : 0}%</div>
-          {dashboard && (
-            <span className={`risk-badge risk-${dashboard.risk_band}`} style={{ marginTop: 6, display: 'inline-block' }}>
-              {dashboard.risk_band}
-            </span>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="metric-value" style={{
+              color: dashboard?.risk_band === 'critical' ? '#f5695b'
+                : dashboard?.risk_band === 'elevated' ? '#f5a65b'
+                : dashboard?.risk_band === 'watch' ? '#f5d05b' : '#5cd6a0'
+            }}>
+              {dashboard ? Math.round(dashboard.risk_score * 100) : 0}%
+            </div>
+            {dashboard && (
+              <span className={`risk-badge risk-${dashboard.risk_band}`}>
+                {dashboard.risk_band === 'critical' ? '🚨' : dashboard.risk_band === 'elevated' ? '⚠️' : dashboard.risk_band === 'watch' ? '🟡' : '✅'} {dashboard.risk_band}
+              </span>
+            )}
+            {dashboard && (
+              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontSize: 11, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Runway</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: (dashboard.projected_days_remaining ?? 0) >= (dashboard as any).days_left ? '#5cd6a0' : '#f5695b' }}>
+                  {dashboard.projected_days_remaining === 99 ? '∞ days' : `${dashboard.projected_days_remaining}d left`}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
+                  Burn rate: ₹{dashboard.average_daily_spend_14d.toFixed(0)}/day
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
+                  Safe limit: ₹{dashboard.target_daily_budget.toFixed(0)}/day
+                </div>
+              </div>
+            )}
+          </div>
         </BentoCard>
 
         <BentoCard title="Savings Potential" span="small">
@@ -252,17 +284,82 @@ export default function DashboardPage({ participantId }: Props) {
 
         {/* Row 3: Insights & Achievements */}
         <BentoCard title="AI Copilot Insights" span="medium">
-          <div className="stack" style={{ gap: 8, overflowY: 'auto', maxHeight: 150 }}>
+          <div className="stack" style={{ gap: 8, overflowY: 'auto', maxHeight: 220 }}>
             {dashboard?.short_term_forecasts.map((m, i) => (
-              <div key={`st-${i}`} style={{ padding: 8, background: 'rgba(245, 166, 91, 0.1)', borderLeft: '3px solid var(--accent-gold)', borderRadius: 6, fontSize: 12 }}>
-                {m}
+              <div key={`st-${i}`} style={{
+                padding: '8px 12px',
+                background: 'rgba(245, 166, 91, 0.08)',
+                borderLeft: '3px solid var(--accent-orange)',
+                borderRadius: 6,
+                fontSize: 12,
+                lineHeight: 1.5,
+              }}>
+                ⚡ {m}
               </div>
             ))}
-            <ul className="insights-list" style={{ marginTop: 0 }}>
-              {dashboard?.highlight_messages.slice(0, 3).map((m, i) => (
-                <li key={i}>{m}</li>
-              ))}
-            </ul>
+            {dashboard?.highlight_messages.map((m, i) => {
+              const isWarning = m.includes('🚨') || m.includes('⚠️') || m.includes('🔴');
+              const isGood = m.includes('✅') || m.includes('💚') || m.includes('💪') || m.includes('✨');
+              const borderColor = isWarning ? 'var(--accent-red)' : isGood ? 'var(--accent-green)' : 'var(--border-medium)';
+              const bg = isWarning ? 'rgba(245,105,91,0.06)' : isGood ? 'rgba(92,214,160,0.06)' : 'rgba(255,255,255,0.02)';
+              return (
+                <div key={`hi-${i}`} style={{
+                  padding: '8px 12px',
+                  background: bg,
+                  borderLeft: `3px solid ${borderColor}`,
+                  borderRadius: 6,
+                  fontSize: 12,
+                  lineHeight: 1.5,
+                }}>
+                  {m}
+                </div>
+              );
+            })}
+            {(!dashboard?.short_term_forecasts?.length && !dashboard?.highlight_messages?.length) && (
+              <div style={{ fontSize: 12, opacity: 0.4, paddingTop: 8 }}>
+                Log expenses and check-ins to unlock AI Copilot insights.
+              </div>
+            )}
+          </div>
+        </BentoCard>
+
+        <BentoCard title="Recovery Strategy 🛠️" span="medium" subtitle="Tactical adjustments to regain financial health">
+          <div className="stack" style={{ gap: 10, overflowY: 'auto', maxHeight: 220 }}>
+            {dashboard?.recovery_plan && dashboard.recovery_plan.length > 0 ? (
+              dashboard.recovery_plan.map((step, i) => (
+                <div key={i} style={{ 
+                  padding: '12px 14px', 
+                  background: 'rgba(245, 105, 91, 0.05)', 
+                  border: '1px solid rgba(245, 105, 91, 0.1)',
+                  borderRadius: 12,
+                  fontSize: 12.5,
+                  lineHeight: 1.5,
+                  color: 'rgba(255,255,255,0.95)',
+                  display: 'flex',
+                  gap: 12,
+                  animation: 'fadeIn 0.3s ease forwards'
+                }}>
+                  <div style={{ flexShrink: 0, fontSize: 18, alignSelf: 'flex-start' }}>
+                    {step.includes('🚨') ? '🚨' : step.includes('💪') ? '💪' : step.includes('🧘') ? '🧘' : step.includes('✂️') ? '✂️' : step.includes('🚩') ? '🚩' : '⚡'}
+                  </div>
+                  <div>{step.replace(/^[🚨💪🧘✂️🚩]\s*/, '')}</div>
+                </div>
+              ))
+            ) : (
+              <div style={{ 
+                height: 140, 
+                display: 'flex', 
+                flexDirection: 'column', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                opacity: 0.4, 
+                fontSize: 13,
+                textAlign: 'center'
+              }}>
+                <div style={{ fontSize: 32, marginBottom: 12 }}>🛡️</div>
+                Everything is stable.<br/>No recovery actions needed!
+              </div>
+            )}
           </div>
         </BentoCard>
 
@@ -299,7 +396,12 @@ export default function DashboardPage({ participantId }: Props) {
           </div>
         </BentoCard>
 
-        {/* Row 4: Timeline */}
+        {/* Row 4: ML Intelligence */}
+        <BentoCard title="AI Intelligence" subtitle="Model-powered scoring from 380K+ survey records" span="full">
+          <MLInsightsCard data={mlInsights} loading={mlLoading} />
+        </BentoCard>
+
+        {/* Row 5: Timeline */}
         <BentoCard title="Recent Activity" span="full">
           <div className="horizontal-timeline">
             {[...expenses.slice(0, 3), ...cashflows.slice(0, 2)].map((item: any, idx) => (

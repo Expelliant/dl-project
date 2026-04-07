@@ -136,6 +136,7 @@ export interface DashboardSummary {
   target_daily_budget: number;
   target_weekly_budget: number;
   short_term_forecasts: string[];
+  recovery_plan: string[];
 }
 
 // Simulation
@@ -305,4 +306,26 @@ export interface ChatRequest {
 export interface ChatResponse {
   reply: string;
   tools_used: string[];
+}
+
+// ML Insights
+export interface MLInsightsResponse {
+  model_available: boolean;
+  // Wellbeing
+  wellbeing_score: number | null;
+  wellbeing_band: 'low' | 'moderate' | 'good' | 'excellent' | null;
+  // Hardship
+  hardship_risk: number | null;
+  hardship_band: 'low' | 'moderate' | 'high' | 'critical' | null;
+  // Bill difficulty
+  bill_difficulty_risk: number | null;
+  bill_difficulty_band: 'low' | 'moderate' | 'high' | null;
+  // Spending archetype
+  spending_archetype: 'stress' | 'social_pressure' | 'boredom' | 'balanced' | null;
+  archetype_confidence: number | null;
+  // Financial ratios
+  discretionary_ratio: number | null;
+  spend_to_income_ratio: number | null;
+  // Narrative
+  insights: string[];
 }
