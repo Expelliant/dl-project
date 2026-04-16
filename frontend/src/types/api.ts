@@ -7,8 +7,8 @@ export type ExpenseCategory =
   | 'travel' | 'social' | 'emergency' | 'other';
 
 export type CashflowCategory =
-  | 'allowance' | 'part_time_job' | 'scholarship'
-  | 'freelance' | 'refund' | 'gift' | 'other';
+  | 'allowance' | 'salary' | 'freelance'
+  | 'scholarship' | 'refund' | 'transfer' | 'other';
 
 export type LivingSituation = 'hostel' | 'pg' | 'with_family' | 'rental' | 'other';
 export type DietPreference = 'veg' | 'non_veg' | 'vegan' | 'eggetarian' | 'other';

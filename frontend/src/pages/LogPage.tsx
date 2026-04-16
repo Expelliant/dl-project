@@ -18,7 +18,7 @@ const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'health', 'utilities', 'subscription', 'travel', 'social', 'emergency', 'other',
 ];
 const CASHFLOW_CATEGORIES: CashflowCategory[] = [
-  'allowance', 'part_time_job', 'scholarship', 'freelance', 'refund', 'gift', 'other',
+  'allowance', 'salary', 'freelance', 'scholarship', 'refund', 'transfer', 'other',
 ];
 
 const EMOJIS = ['😌', '😐', '😰', '😫', '🤯'];

@@ -559,7 +559,7 @@ def run_agent(
             # like 'annotations' that some providers (e.g. Groq) reject.
             assistant_dict: dict[str, Any] = {
                 "role": "assistant",
-                "content": assistant_message.content or "",
+                "content": assistant_message.content or None,
                 "tool_calls": [
                     {
                         "id": tc.id,
